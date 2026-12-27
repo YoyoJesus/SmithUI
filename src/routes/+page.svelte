@@ -33,6 +33,7 @@
 	let nextId = 3;
 	let note = $state('');
 	let compact = $state(false);
+	let mobilePanel = $state<'left' | 'right'>();
 	let confirmOpen = $state(false);
 	let failDelete = $state(false);
 	let toastOpen = $state(false);
@@ -79,7 +80,8 @@
 		items.splice(index + direction, 0, item);
 	}
 
-	function clear() {
+	async function clear() {
+		await new Promise((resolve) => setTimeout(resolve, 300));
 		if (failDelete) return 'Sample data could not be deleted.';
 		items = [];
 		note = '';
@@ -91,7 +93,7 @@
 	<title>SmithUI demo</title>
 </svelte:head>
 
-<TwoPanelShell>
+<TwoPanelShell {mobilePanel}>
 	{#snippet header()}
 		<AppHeader title="SmithUI" {menu} bind:menuButton primary={{ label: 'Add item', onSelect: addItem }} />
 		<MobileWarning />
@@ -128,13 +130,33 @@
 			{:else}
 				<div class="editor-heading"><h2>Appearance</h2></div>
 				<label><input type="checkbox" bind:checked={compact} /> Compact list</label>
+				<label>
+					<input
+						type="checkbox"
+						checked={mobilePanel !== undefined}
+						onchange={(event) => (mobilePanel = event.currentTarget.checked ? 'left' : undefined)}
+					/>
+					One panel at a time on phones
+				</label>
+				{#if mobilePanel}
+					<button type="button" class="editor-action self-start lg:hidden" onclick={() => (mobilePanel = 'right')}>
+						Open preview
+					</button>
+				{/if}
 			{/if}
 		</div>
 	{/snippet}
 
 	{#snippet right()}
 		<div class="editor-form">
-			<div class="editor-heading"><h2>Preview</h2></div>
+			<div class="editor-heading">
+				<h2>Preview</h2>
+				{#if mobilePanel}
+					<button type="button" class="editor-action lg:hidden" onclick={() => (mobilePanel = 'left')}>
+						Back to editor
+					</button>
+				{/if}
+			</div>
 			{#if items.length}
 				<ul class="editor-card" style:gap={compact ? '0.25rem' : undefined}>
 					{#each items as item (item.id)}

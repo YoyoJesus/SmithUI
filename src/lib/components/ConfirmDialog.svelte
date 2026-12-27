@@ -12,12 +12,13 @@
 		open: boolean;
 		title: string;
 		confirmLabel: string;
-		onConfirm: () => string | null;
+		onConfirm: () => string | null | Promise<string | null>;
 		children: Snippet;
 	} = $props();
 	const id = $props.id();
 	let dialog = $state<HTMLDivElement>();
 	let error = $state('');
+	let pending = $state(false);
 
 	$effect(() => {
 		if (!open) return;
@@ -28,11 +29,20 @@
 	});
 
 	function close() {
+		if (pending) return;
 		open = false;
 	}
 
-	function confirm() {
-		error = onConfirm() ?? '';
+	async function confirm() {
+		error = '';
+		pending = true;
+		// Disabled buttons drop focus, so the dialog holds it while waiting.
+		dialog?.focus();
+		try {
+			error = (await onConfirm()) ?? '';
+		} finally {
+			pending = false;
+		}
 		if (!error) close();
 	}
 
@@ -70,8 +80,8 @@
 			</div>
 			{#if error}<p role="alert" class="text-sm text-red-700">{error}</p>{/if}
 			<div class="flex justify-end gap-2">
-				<button class="secondary" type="button" onclick={close}>Cancel</button>
-				<button class="danger" type="button" onclick={confirm}>{confirmLabel}</button>
+				<button class="secondary" type="button" onclick={close} disabled={pending}>Cancel</button>
+				<button class="danger" type="button" onclick={confirm} disabled={pending}>{confirmLabel}</button>
 			</div>
 		</div>
 	</div>
