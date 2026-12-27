@@ -13,7 +13,7 @@ npm run dev
 
 ## Use it in a tool
 
-SmithUI is private, so each tool commits a packed copy in its `vendor/` directory.
+SmithUI is not published to npm, so each tool commits a packed copy in its `vendor/` directory.
 
 1. In SmithUI, bump the version in `package.json`, then build and pack:
 
