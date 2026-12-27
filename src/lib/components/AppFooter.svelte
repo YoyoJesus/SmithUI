@@ -29,9 +29,10 @@
 			>
 				{@render children()}
 			</div>
+			<!-- The important utilities override the global button padding and radius in styles.css. -->
 			<button
 				type="button"
-				class="inline-flex shrink-0 items-center gap-1 self-end rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:self-center"
+				class="inline-flex shrink-0 items-center gap-1 self-end rounded-full! border border-gray-200 bg-white px-2.5! py-1! text-[11px] font-medium text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:self-center"
 				onclick={onHide}
 			>
 				<svg
