@@ -34,7 +34,7 @@
 
 <svelte:window onkeydown={onMoreKeydown} />
 
-<nav bind:this={nav} class="mb-5 space-y-2 border-b pb-4" aria-label="Editor sections">
+<nav bind:this={nav} class="mb-5 space-y-2 border-b border-gray-200 pb-4" aria-label="Editor sections">
 	<div class="track" role="group" aria-label="Content">
 		{#each groups.primary as tab (tab.id)}
 			{@render tabButton(tab)}
