@@ -40,7 +40,10 @@
 			<figure class="min-w-0">
 				<!-- Never wider than the image itself, so it is not upscaled. -->
 				<img
-					{...image}
+					src={image.src}
+					alt={image.alt}
+					width={image.width}
+					height={image.height}
 					loading="lazy"
 					class="h-auto w-full border border-gray-200 shadow"
 					style:max-width="{image.width}px"

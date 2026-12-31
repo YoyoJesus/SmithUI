@@ -23,6 +23,10 @@ select {
 	@apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
 }
 
+input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], [type='hidden']) {
+	@apply min-h-10.5;
+}
+
 /* Every single-line control is 42px high, like a text input. */
 select:not([multiple]),
 input[type='file'],
@@ -119,6 +123,10 @@ button.danger {
 	@apply hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-red-500;
 }
 
+.editor-form .editor-action-danger:is(:disabled, [aria-disabled='true']) {
+	@apply hover:border-gray-300 hover:bg-white hover:text-gray-700;
+}
+
 .editor-form .editor-action:disabled,
 .editor-form .editor-action[aria-disabled='true'] {
 	@apply cursor-not-allowed opacity-60;
@@ -138,7 +146,7 @@ button.danger {
 }
 
 /* A label on one line with its checkbox or radio button. */
-.editor-form .editor-check {
+.editor-check {
 	@apply mb-0 flex cursor-pointer items-center gap-2 py-1 font-normal;
 }
 
