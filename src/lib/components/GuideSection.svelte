@@ -7,6 +7,7 @@
 		image,
 		caption,
 		steps,
+		afterSteps,
 		children,
 		faq,
 		links,
@@ -14,8 +15,9 @@
 		id: string;
 		title: string;
 		image: { src: string; alt: string; width: number; height: number };
-		caption: string;
+		caption: string | Snippet;
 		steps: Snippet;
+		afterSteps?: Snippet;
 		children: Snippet;
 		faq: Snippet;
 		links: Snippet;
@@ -33,6 +35,7 @@
 				<ol class="mt-4 list-decimal space-y-3 pl-5">
 					{@render steps()}
 				</ol>
+				{@render afterSteps?.()}
 			</div>
 			<figure class="min-w-0">
 				<!-- Never wider than the image itself, so it is not upscaled. -->
@@ -42,7 +45,9 @@
 					class="h-auto w-full border border-gray-200 shadow"
 					style:max-width="{image.width}px"
 				/>
-				<figcaption class="mt-2 text-sm text-gray-600">{caption}</figcaption>
+				<figcaption class="mt-2 text-sm text-gray-600">
+					{#if typeof caption === 'string'}{caption}{:else}{@render caption()}{/if}
+				</figcaption>
 			</figure>
 		</div>
 

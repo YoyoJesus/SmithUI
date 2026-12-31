@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import type { MoveDirection } from '../controls.js';
 	import MoveControls from './MoveControls.svelte';
 
@@ -9,6 +9,7 @@
 		label,
 		onMove,
 		onRemove,
+		removable = true,
 		children,
 	}: {
 		index: number;
@@ -16,18 +17,47 @@
 		label: string;
 		onMove: (direction: MoveDirection) => void;
 		onRemove: () => void;
+		removable?: boolean;
 		children: Snippet;
 	} = $props();
+	let card: HTMLDivElement;
+
+	// Removing a card drops focus, so it moves to the next card, the previous one, or the form's add button. A tool that
+	// moves focus itself keeps its choice.
+	async function remove() {
+		const neighbors = [card.nextElementSibling, card.previousElementSibling];
+		const form = card.closest('.editor-form');
+		onRemove();
+		await tick();
+		if (document.activeElement !== document.body) return;
+		const buttons = neighbors.map((neighbor) => neighbor?.querySelector<HTMLButtonElement>('button.remove'));
+		(
+			buttons.find((button) => button && !button.disabled) ?? form?.querySelector<HTMLElement>('button.editor-add')
+		)?.focus();
+	}
 </script>
 
-<div class="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
+<div
+	bind:this={card}
+	role="group"
+	aria-label={label}
+	class="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4"
+>
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<span class="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-gray-500 ring-1 ring-gray-200">
 			#{index + 1}
 		</span>
 		<div class="flex items-center gap-2">
 			<MoveControls {index} {count} {label} {onMove} />
-			<button type="button" class="remove text-sm" aria-label={`Remove ${label}`} onclick={onRemove}>Remove</button>
+			<button
+				type="button"
+				class="remove text-sm"
+				aria-label={`Remove ${label}`}
+				disabled={!removable}
+				onclick={remove}
+			>
+				Remove
+			</button>
 		</div>
 	</div>
 	{@render children()}
@@ -41,7 +71,7 @@
 		background-color: transparent;
 	}
 
-	.remove:hover {
+	.remove:hover:not(:disabled) {
 		background-color: var(--color-red-50, #fef2f2);
 		color: var(--color-red-700, #b91c1c);
 	}
