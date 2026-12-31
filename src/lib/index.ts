@@ -2,6 +2,7 @@ export { default as AppHeader } from './components/AppHeader.svelte';
 export { default as AppFooter } from './components/AppFooter.svelte';
 export { default as ConfirmDialog } from './components/ConfirmDialog.svelte';
 export { default as EntryCard } from './components/EntryCard.svelte';
+export { default as GuideSection } from './components/GuideSection.svelte';
 export { default as MobileWarning } from './components/MobileWarning.svelte';
 export { default as MoveControls } from './components/MoveControls.svelte';
 export { default as StarToast } from './components/StarToast.svelte';
