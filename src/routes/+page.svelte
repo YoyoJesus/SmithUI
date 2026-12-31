@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import sampleImage from '../../docs/components/entry-card.webp';
 	import {
 		AppFooter,
 		AppHeader,
 		ConfirmDialog,
 		EntryCard,
+		GuideSection,
 		MobileWarning,
 		StarToast,
 		TabBar,
@@ -176,6 +178,38 @@
 		</AppFooter>
 	{/snippet}
 </TwoPanelShell>
+
+<GuideSection
+	id="guide"
+	title="How to use the demo"
+	image={{ src: sampleImage, alt: 'Card numbered 2 with a Name field', width: 444, height: 168 }}
+	caption="An entry card from this page."
+>
+	{#snippet steps()}
+		<li>Select <strong>Add item</strong> to create an entry card.</li>
+		<li>Move or remove cards in the editor panel.</li>
+		<li>Check the list in the preview panel.</li>
+	{/snippet}
+
+	<h2>What the demo covers</h2>
+	<p>Every component is on this page with sample data.</p>
+
+	{#snippet faq()}
+		<div>
+			<dt>Are the items saved?</dt>
+			<dd>No. Reloading the page restores the sample items.</dd>
+		</div>
+		<div>
+			<dt>Does the footer stay hidden?</dt>
+			<dd>Yes. That choice is kept in this browser's local storage.</dd>
+		</div>
+	{/snippet}
+
+	{#snippet links()}
+		<a href="https://github.com/YoyoJesus/SmithUI">SmithUI on GitHub</a>
+		<a href="https://www.toolsmith.online/" target="_blank" rel="noopener noreferrer">More free tools</a>
+	{/snippet}
+</GuideSection>
 
 <ConfirmDialog bind:open={confirmOpen} title="Delete sample data?" confirmLabel="Delete sample data" onConfirm={clear}>
 	<p>This clears the sample items and the note.</p>

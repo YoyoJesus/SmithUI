@@ -76,6 +76,12 @@ The move buttons on their own. Indexes start at zero.
 
 <img src="docs/components/move-controls.webp" width="86" alt="Move up and move down buttons, with move up disabled for the first item">
 
+### `GuideSection`
+
+Goes below the editor. Pass list items to `steps`, `<div><dt><dd>` groups to `faq` and links to `links`. The children sit between the steps and the FAQ, with their own `h2`. The image shows at `width` pixels at most.
+
+<img src="docs/components/guide-section.webp" width="1024" alt="Section with numbered steps beside a sample image, a short text block, two questions side by side, and a row of links">
+
 ### `MobileWarning`
 
 A dismissible warning for phones.

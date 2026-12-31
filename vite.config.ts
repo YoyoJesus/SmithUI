@@ -3,4 +3,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
-export default defineConfig({ plugins: [tailwindcss(), sveltekit({ adapter: adapter() })] });
+export default defineConfig({
+	plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
+	// The demo page shows an image from docs.
+	server: { fs: { allow: ['docs'] } },
+});
