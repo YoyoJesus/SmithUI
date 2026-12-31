@@ -1,7 +1,12 @@
 <script lang="ts">
+	import { nextMenuIndex } from '../menu-navigation.js';
 	import { groupTabs, type EditorTab } from '../tab-groups.js';
 
-	let { tabs, activeTab = $bindable() }: { tabs: readonly EditorTab[]; activeTab: string } = $props();
+	let {
+		tabs,
+		activeTab = $bindable(),
+		panelId,
+	}: { tabs: readonly EditorTab[]; activeTab: string; panelId?: string } = $props();
 
 	const id = $props.id();
 	let groups = $derived(groupTabs(tabs));
@@ -17,6 +22,18 @@
 		moreOpen = false;
 		moreButton?.focus();
 	}
+
+	const tabKeys: Record<string, string> = { ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', Home: 'Home', End: 'End' };
+
+	// With a panel, arrow keys move between tabs and select them, following the WAI-ARIA tabs pattern.
+	function onTabKeydown(event: KeyboardEvent & { currentTarget: HTMLButtonElement }) {
+		const buttons = Array.from(nav?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+		const next = nextMenuIndex(tabKeys[event.key], buttons.indexOf(event.currentTarget), buttons.length);
+		if (next === null) return;
+		event.preventDefault();
+		buttons[next].focus();
+		buttons[next].click();
+	}
 </script>
 
 {#snippet tabButton(tab: EditorTab)}
@@ -25,8 +42,17 @@
 		class="tab text-sm {activeTab === tab.id
 			? 'bg-white text-blue-700 shadow-sm ring-1 ring-blue-200'
 			: 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'}"
-		aria-current={activeTab === tab.id ? 'true' : undefined}
 		onclick={() => (activeTab = tab.id)}
+		{...panelId
+			? {
+					role: 'tab',
+					id: `${panelId}-${tab.id}`,
+					'aria-selected': activeTab === tab.id,
+					'aria-controls': panelId,
+					tabindex: activeTab === tab.id ? 0 : -1,
+					onkeydown: onTabKeydown,
+				}
+			: { 'aria-current': activeTab === tab.id ? 'true' : undefined }}
 	>
 		{tab.label}
 	</button>
@@ -34,8 +60,13 @@
 
 <svelte:window onkeydown={onMoreKeydown} />
 
-<nav bind:this={nav} class="mb-5 space-y-2 border-b border-gray-200 pb-4" aria-label="Editor sections">
-	<div class="track" role="group" aria-label="Content">
+<nav
+	bind:this={nav}
+	class="mb-5 space-y-2 border-b border-gray-200 pb-4"
+	role={panelId ? 'tablist' : undefined}
+	aria-label="Editor sections"
+>
+	<div class="track" role={panelId ? 'presentation' : 'group'} aria-label={panelId ? undefined : 'Content'}>
 		{#each groups.primary as tab (tab.id)}
 			{@render tabButton(tab)}
 		{/each}
@@ -74,8 +105,12 @@
 		</div>
 	{/if}
 	{#if groups.appearance.length > 0}
-		<div class="flex items-center gap-2" role="group" aria-labelledby={`${id}-appearance`}>
-			<p id={`${id}-appearance`} class="appearance-label">Appearance</p>
+		<div
+			class="flex items-center gap-2"
+			role={panelId ? 'presentation' : 'group'}
+			aria-labelledby={panelId ? undefined : `${id}-appearance`}
+		>
+			<p id={`${id}-appearance`} class="appearance-label" aria-hidden={panelId ? 'true' : undefined}>Appearance</p>
 			<div class="track">
 				{#each groups.appearance as tab (tab.id)}
 					{@render tabButton(tab)}

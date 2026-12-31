@@ -17,10 +17,34 @@ body {
 	@apply bg-gray-100 text-gray-900;
 }
 
-input:not([type='checkbox']):not([type='color']):not([type='range']),
+input:not([type='checkbox'], [type='radio']):not([type='color']):not([type='range']),
 textarea,
 select {
 	@apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+}
+
+/* Every single-line control is 42px high, like a text input. */
+select:not([multiple]),
+input[type='file'],
+input[type='color'] {
+	@apply h-10.5;
+}
+
+input[type='file'] {
+	@apply py-1! text-sm text-gray-600 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-gray-300 file:bg-white file:px-3 file:py-1 file:font-medium file:text-gray-700 hover:file:bg-gray-100;
+}
+
+input[type='color'] {
+	@apply w-12 shrink-0 cursor-pointer rounded-md border border-gray-300 bg-white p-1 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+	@apply size-4 shrink-0 accent-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500;
+}
+
+input[type='range'] {
+	@apply w-full accent-blue-600;
 }
 
 label {
@@ -95,8 +119,27 @@ button.danger {
 	@apply hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-red-500;
 }
 
-.editor-form .editor-action:disabled {
+.editor-form .editor-action:disabled,
+.editor-form .editor-action[aria-disabled='true'] {
 	@apply cursor-not-allowed opacity-60;
+}
+
+/* A bordered option: a label around a radio button, or a button with aria-pressed. */
+.editor-form .editor-choice {
+	@apply mb-0 flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-medium text-gray-800 transition-colors hover:bg-gray-100;
+}
+
+.editor-form .editor-choice:is(:has(:checked), [aria-pressed='true']) {
+	@apply border-blue-300 bg-blue-50;
+}
+
+.editor-form .editor-choice:is(:has(:focus-visible), :focus-visible) {
+	@apply outline-2 outline-offset-1 outline-blue-500;
+}
+
+/* A label on one line with its checkbox or radio button. */
+.editor-form .editor-check {
+	@apply mb-0 flex cursor-pointer items-center gap-2 py-1 font-normal;
 }
 
 .editor-form .editor-grid {

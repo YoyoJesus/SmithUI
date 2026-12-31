@@ -1,6 +1,6 @@
 {
 	"name": "smithui",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"description": "Shared Svelte components for Toolsmith",
 	"scripts": {
 		"test": "svelte-kit sync && vitest run",
@@ -35,7 +35,7 @@
 		"dist"
 	],
 	"peerDependencies": {
-		"svelte": "^5.20.0"
+		"svelte": "^5.25.0"
 	},
 	"exports": {
 		".": {

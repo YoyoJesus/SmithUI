@@ -4,14 +4,18 @@
 	import {
 		AppFooter,
 		AppHeader,
+		ColorField,
 		ConfirmDialog,
 		EntryCard,
 		GuideSection,
 		MobileWarning,
+		PreviewPanel,
+		SegmentedControl,
 		StarToast,
 		TabBar,
 		TwoPanelShell,
 		createFooterStore,
+		type CompiledPreview,
 		type EditorTab,
 		type MenuGroup,
 		type MoveDirection,
@@ -22,6 +26,7 @@
 
 	const tabs: EditorTab[] = [
 		{ id: 'items', label: 'Items' },
+		{ id: 'fields', label: 'Fields' },
 		{ id: 'details', label: 'Details', group: 'more' },
 		{ id: 'layout', label: 'Layout', group: 'appearance' },
 	];
@@ -30,11 +35,38 @@
 		{ id: 2, label: 'Second item' },
 	];
 
+	const documentTabs: EditorTab[] = [
+		{ id: 'preview', label: 'Preview' },
+		{ id: 'code', label: 'Code' },
+	];
+	// Shaped like the Typst renderer's output: one group per page, stacked in a single SVG.
+	const samplePages = ['First page', 'Second page'];
+	const samplePreview: CompiledPreview = {
+		svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 1584">${samplePages
+			.map(
+				(text, index) =>
+					`<g class="typst-page" transform="translate(0, ${index * 792})"><text x="72" y="96" font-size="28">${text}</text></g>`,
+			)
+			.join('')}</svg>`,
+		pages: samplePages.map(() => ({ width: 612, height: 792 })),
+	};
+
 	let activeTab = $state('items');
+	let documentTab = $state('preview');
 	let items = $state(initialItems());
 	let nextId = 3;
 	let note = $state('');
-	let compact = $state(false);
+	const densities = [
+		{ id: 'comfortable', label: 'Comfortable' },
+		{ id: 'compact', label: 'Compact' },
+	] as const;
+	const sizes = [
+		{ id: 'small', label: 'Small', hint: 'Fits a pocket' },
+		{ id: 'large', label: 'Large', hint: 'Fits a folder' },
+	];
+	let density = $state<(typeof densities)[number]['id']>('comfortable');
+	let size = $state('small');
+	let color = $state('#22327f');
 	let mobilePanel = $state<'left' | 'right'>();
 	let confirmOpen = $state(false);
 	let failDelete = $state(false);
@@ -50,6 +82,7 @@
 					onSelect: toggleFooter,
 				},
 				{ label: 'Show star prompt', onSelect: () => (toastOpen = true) },
+				{ label: 'More free tools', hint: 'Opens Toolsmith in a new tab', href: 'https://www.toolsmith.online/' },
 			],
 		},
 		{
@@ -97,7 +130,20 @@
 
 <TwoPanelShell {mobilePanel}>
 	{#snippet header()}
-		<AppHeader title="SmithUI" {menu} bind:menuButton primary={{ label: 'Add item', onSelect: addItem }} />
+		<AppHeader
+			brand="SmithUI"
+			title="Shared components"
+			{menu}
+			bind:menuButton
+			primary={{ label: 'Add item', onSelect: addItem }}
+		>
+			{#snippet links()}<a href="#guide">How it works</a>{/snippet}
+			{#snippet viewActions()}<SegmentedControl
+					label="List density"
+					options={densities}
+					bind:value={density}
+				/>{/snippet}
+		</AppHeader>
 		<MobileWarning />
 	{/snippet}
 
@@ -120,6 +166,54 @@
 				{:else}
 					<p class="editor-empty">No items. Use Add item to create one.</p>
 				{/each}
+			{:else if activeTab === 'fields'}
+				<div class="editor-heading"><h2>Fields</h2></div>
+				<section class="editor-card" aria-labelledby="sample-fields">
+					<h3 id="sample-fields" class="editor-subheading">Inputs</h3>
+					<div class="editor-grid">
+						<div>
+							<label for="sample-text">
+								Text <span class="font-normal text-gray-500">(optional)</span>
+							</label>
+							<input id="sample-text" placeholder="Jane Doe" />
+						</div>
+						<div>
+							<label for="sample-select">Select</label>
+							<select id="sample-select"><option>First option</option><option>Second option</option></select>
+						</div>
+						<div>
+							<label for="sample-date">Date</label>
+							<input id="sample-date" type="date" />
+						</div>
+						<div>
+							<label for="sample-file">File</label>
+							<input id="sample-file" type="file" />
+						</div>
+						<div class="editor-span">
+							<label for="sample-range">Range</label>
+							<input id="sample-range" type="range" />
+						</div>
+						<div class="editor-span">
+							<ColorField label="Color" hint="Pick one or type a hex value" bind:value={color} />
+						</div>
+						<label class="editor-check editor-span"><input type="checkbox" /> Checkbox</label>
+					</div>
+				</section>
+				<fieldset class="editor-card">
+					<legend class="sr-only">Size</legend>
+					<p class="editor-subheading" aria-hidden="true">Size</p>
+					<div class="editor-grid">
+						{#each sizes as option (option.id)}
+							<label class="editor-choice">
+								<input type="radio" value={option.id} bind:group={size} class="mt-0.5" />
+								<span>
+									<span class="block">{option.label}</span>
+									<span class="block text-xs font-normal text-gray-500">{option.hint}</span>
+								</span>
+							</label>
+						{/each}
+					</div>
+				</fieldset>
 			{:else if activeTab === 'details'}
 				<div class="editor-heading"><h2>Details</h2></div>
 				<div class="editor-card editor-grid">
@@ -127,12 +221,13 @@
 						<label for="note">Note</label>
 						<textarea id="note" bind:value={note}></textarea>
 					</div>
-					<label class="editor-span"><input type="checkbox" bind:checked={failDelete} /> Simulate a delete error</label>
+					<label class="editor-check editor-span">
+						<input type="checkbox" bind:checked={failDelete} /> Simulate a delete error
+					</label>
 				</div>
 			{:else}
 				<div class="editor-heading"><h2>Appearance</h2></div>
-				<label><input type="checkbox" bind:checked={compact} /> Compact list</label>
-				<label>
+				<label class="editor-check">
 					<input
 						type="checkbox"
 						checked={mobilePanel !== undefined}
@@ -160,7 +255,7 @@
 				{/if}
 			</div>
 			{#if items.length}
-				<ul class="editor-card" style:gap={compact ? '0.25rem' : undefined}>
+				<ul class="editor-card" style:gap={density === 'compact' ? '0.25rem' : undefined}>
 					{#each items as item (item.id)}
 						<li>{item.label}</li>
 					{/each}
@@ -173,11 +268,31 @@
 	{/snippet}
 
 	{#snippet footer()}
-		<AppFooter hidden={$footerStore} onHide={toggleFooter}>
-			<p class="font-medium text-gray-700">SmithUI demo</p>
+		<AppFooter
+			hidden={$footerStore}
+			onHide={toggleFooter}
+			name="SmithUI"
+			version="Demo"
+			repoUrl="https://github.com/YoyoJesus/SmithUI"
+		>
+			<span>by <a href="https://asternberg.xyz" target="_blank" rel="noopener noreferrer">Austin Sternberg</a></span>
+			<span>The footer choice is saved in this browser.</span>
 		</AppFooter>
 	{/snippet}
 </TwoPanelShell>
+
+<section aria-label="Document preview" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+	<TabBar tabs={documentTabs} bind:activeTab={documentTab} panelId="sample-document" />
+	<div id="sample-document" role="tabpanel" aria-labelledby="sample-document-{documentTab}" class="lg:h-[40rem]">
+		<PreviewPanel
+			showCode={documentTab === 'code'}
+			typstCode={samplePages.join('\n#pagebreak()\n')}
+			preview={samplePreview}
+			isPreviewLoading={false}
+			documentLabel="Sample"
+		/>
+	</div>
+</section>
 
 <GuideSection
 	id="guide"

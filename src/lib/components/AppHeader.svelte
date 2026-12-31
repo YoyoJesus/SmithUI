@@ -1,21 +1,29 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
-	import type { HeaderAction, MenuGroup } from '../controls.js';
+	import type { HeaderAction, MenuGroup, MenuItem } from '../controls.js';
 	import { nextMenuIndex } from '../menu-navigation.js';
 
 	let {
 		title,
+		brand,
+		links,
 		menu,
 		primary,
 		titleActions,
 		viewActions,
+		inert = false,
+		children,
 		menuButton = $bindable(),
 	}: {
 		title: string;
+		brand?: string;
+		links?: Snippet;
 		menu: readonly MenuGroup[];
 		primary?: HeaderAction;
 		titleActions?: Snippet;
 		viewActions?: Snippet;
+		inert?: boolean;
+		children?: Snippet;
 		menuButton?: HTMLButtonElement;
 	} = $props();
 
@@ -48,6 +56,10 @@
 	function choose(action: () => void) {
 		closeMenu();
 		action();
+	}
+
+	function itemColors({ danger }: MenuItem) {
+		return danger ? 'text-red-700 hover:bg-red-50 focus:bg-red-50' : 'text-gray-900 hover:bg-gray-100 focus:bg-blue-50';
 	}
 
 	function onMenuButtonKeydown(event: KeyboardEvent) {
@@ -88,14 +100,29 @@
 	});
 </script>
 
+{#snippet itemText(item: MenuItem)}
+	<span class="block text-sm font-medium">{item.label}</span>
+	{#if item.hint}<span class="block text-xs {item.danger ? 'text-red-600' : 'text-gray-500'}">{item.hint}</span>{/if}
+{/snippet}
+
 <header class="relative z-30 bg-white shadow-sm">
 	<div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:gap-x-4">
-				<h1 class="text-xl font-bold text-gray-900 lg:text-2xl">{title}</h1>
+				<div>
+					{#if brand || links}
+						<div
+							class="flex flex-wrap items-center gap-x-3 text-sm [&_a]:rounded-sm [&_a]:text-blue-700 [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-blue-600"
+						>
+							{#if brand}<p class="font-semibold text-gray-600">{brand}</p>{/if}
+							{@render links?.()}
+						</div>
+					{/if}
+					<h1 class="text-xl font-bold text-gray-900 lg:text-2xl">{title}</h1>
+				</div>
 				{@render titleActions?.()}
 			</div>
-			<div class="relative ml-auto flex items-center gap-2 max-sm:w-full max-sm:flex-wrap">
+			<div class="relative ml-auto flex items-center gap-2 max-sm:w-full max-sm:flex-wrap" {inert}>
 				{@render viewActions?.()}
 				{#if groups.length}
 					<button
@@ -134,24 +161,35 @@
 							}}
 						>
 							{#each groups as group, index (group.label)}
-								{#if index > 0}<div class="my-1 border-t border-gray-200" role="separator"></div>{/if}
-								<div role="group" aria-label={group.label}>
+								{#if index > 0}
+									<div class={['my-1 border-t border-gray-200', groups[index - 1].class]} role="separator"></div>
+								{/if}
+								<div role="group" aria-label={group.label} class={group.class}>
 									<p class="menu-heading" aria-hidden="true">{group.label}</p>
 									{#each group.items as item (item.label)}
-										<button
-											type="button"
-											role="menuitem"
-											tabindex="-1"
-											class="menu-item block w-full text-left focus:outline-none {item.danger
-												? 'text-red-700 hover:bg-red-50 focus:bg-red-50'
-												: 'text-gray-900 hover:bg-gray-100 focus:bg-blue-50'}"
-											onclick={() => choose(item.onSelect)}
-										>
-											<span class="block text-sm font-medium">{item.label}</span>
-											{#if item.hint}<span class="block text-xs {item.danger ? 'text-red-600' : 'text-gray-500'}">
-													{item.hint}
-												</span>{/if}
-										</button>
+										{#if item.href !== undefined}
+											<a
+												href={item.href}
+												target="_blank"
+												rel="noopener noreferrer"
+												role="menuitem"
+												tabindex="-1"
+												class="menu-item block w-full rounded-md text-left focus:outline-none {itemColors(item)}"
+												onclick={() => closeMenu()}
+											>
+												{@render itemText(item)}
+											</a>
+										{:else}
+											<button
+												type="button"
+												role="menuitem"
+												tabindex="-1"
+												class="menu-item block w-full text-left focus:outline-none {itemColors(item)}"
+												onclick={() => choose(item.onSelect)}
+											>
+												{@render itemText(item)}
+											</button>
+										{/if}
 									{/each}
 								</div>
 							{/each}
@@ -170,6 +208,7 @@
 				{/if}
 			</div>
 		</div>
+		{@render children?.()}
 	</div>
 </header>
 
