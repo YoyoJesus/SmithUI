@@ -120,7 +120,9 @@
 					{/if}
 					<h1 class="text-xl font-bold text-gray-900 lg:text-2xl">{title}</h1>
 				</div>
-				{@render titleActions?.()}
+				<div {inert}>
+					{@render titleActions?.()}
+				</div>
 			</div>
 			<div class="relative ml-auto flex items-center gap-2 max-sm:w-full max-sm:flex-wrap" {inert}>
 				{@render viewActions?.()}

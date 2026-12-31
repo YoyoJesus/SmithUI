@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import type { MoveDirection } from '../controls.js';
+	import { selectEntryCardFocusTarget } from '../entry-card-focus.js';
 	import MoveControls from './MoveControls.svelte';
 
 	let {
@@ -22,18 +23,25 @@
 	} = $props();
 	let card: HTMLDivElement;
 
-	// Removing a card drops focus, so it moves to the next card, the previous one, or the form's add button. A tool that
-	// moves focus itself keeps its choice.
+	// Removing a card drops focus, so it moves to a neighbor, the nearby add action, or the form's add button.
 	async function remove() {
 		const neighbors = [card.nextElementSibling, card.previousElementSibling];
+		const following: Element[] = [];
+		for (let sibling = card.nextElementSibling; sibling; sibling = sibling.nextElementSibling) {
+			following.push(sibling);
+		}
 		const form = card.closest('.editor-form');
 		onRemove();
 		await tick();
 		if (document.activeElement !== document.body) return;
-		const buttons = neighbors.map((neighbor) => neighbor?.querySelector<HTMLButtonElement>('button.remove'));
-		(
-			buttons.find((button) => button && !button.disabled) ?? form?.querySelector<HTMLElement>('button.editor-add')
-		)?.focus();
+		const target = selectEntryCardFocusTarget(
+			neighbors.map((neighbor) => neighbor?.querySelector<HTMLButtonElement>('button.remove') ?? null),
+			following.map((sibling) =>
+				sibling.querySelector<HTMLButtonElement>('button.editor-add, button.editor-action:not(.remove)'),
+			),
+			form?.querySelector<HTMLButtonElement>('button.editor-add') ?? null,
+		);
+		target?.focus();
 	}
 </script>
 
